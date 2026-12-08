@@ -1,246 +1,198 @@
 #include <iostream>
 #include <string>
-#include <cmath>
-#include <cstdlib>
-#include <ctime>
 using namespace std;
 
-#define MAX_BOOKS 50
-#define SQUARE(x) ((x) * (x))
-
-enum Status { AVAILABLE, ISSUED };
-enum Choice { EXIT, SEARCH, ADD, ISSUE, RETURN_BOOK, COUNT };
+const int MAX_BOOKS = 50;
 
 struct Book
 {
     int id;
     string title;
-    float price;
-    Status status;
+    int price;
+    bool issued;  
 };
 
-Book books[MAX_BOOKS];
-int totalBooks = 0;
+Book books[MAX_BOOKS] = {
+    { 101, "C++ Basics", 500, false },
+    { 102, "Physics", 750, false },
+    { 103, "Computer Programming", 860, true }
+};
+int totalBooks = 3;
 
-bool isFull();
-int readInt(string msg);
-Book* findBook(int id);
-void showBook(const Book& b);
-void loadSample();
-void showMenu();
-void searchBook();
-void addBook();
-void setStatus(Status* s, Status value);
-void issueBook();
-int calculateFine(int days);
-void returnBook();
-int countRecursive(int i);
-long long factorial(int n);
-void countInventory();
 
-// ===== MAIN =====
-int main()
+int readNumber(string message)
 {
-    srand(static_cast<unsigned>(time(0)));
-    loadSample();
-    int choice;
-    do {
-        showMenu();
-        choice = readInt("Your choice: ");
-        switch (choice)
-        {
-        case SEARCH:      searchBook();     break;
-        case ADD:         addBook();        break;
-        case ISSUE:       issueBook();      break;
-        case RETURN_BOOK: returnBook();     break;
-        case COUNT:       countInventory(); break;
-        case EXIT:        cout << "Goodbye!\n"; break;
-        default:          cout << "Wrong choice.\n";
-        }
-    } while (choice != EXIT);
-    return 0;
-}
-
-// ===== MENU =====
-void showMenu() {
-    cout << "\n LIBRARY MENU \n"
-        << "1. Search Book\n2. Add Book\n3. Issue Book\n"
-        << "4. Return Book\n5. Count Inventory\n0. Exit\n";
-}
-
-
-bool isFull() {
-    return totalBooks >= MAX_BOOKS;
-}
-
-int readInt(string msg)
-{
-    int value;
-    while (true) 
+    int number;
+    while (true)
     {
-        cout << msg;
-        cin >> value;
-        if (cin.eof()) exit(0);
-        if (!cin.fail() && value >= 0) break;
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Invalid input. Please try again.\n";
+        cout << message;
+        cin >> number;
+        if (cin.eof()) return 0;          
+        if (!cin.fail() && number >= 0) break;
+        cin.clear();                      
+        cin.ignore(1000, '\n');         
+        cout << "Invalid input. Try again.\n";
     }
     cin.ignore(1000, '\n');
-    return value;
+    return number;
 }
+
 
 Book* findBook(int id)
 {
-    for (int i = 0; i < totalBooks; i++) 
+    for (int i = 0; i < totalBooks; i++)
     {
         if (books[i].id == id) return &books[i];
     }
     return nullptr;
 }
 
-void showBook(const Book& b)
+long long factorial(int n)
 {
-    cout << "ID: " << b.id << " | " << b.title << " | Rs " << b.price
-        << " | " << (b.status == AVAILABLE ? "Available" : "Issued") << endl;
+    long long result = 1;
+    for (int i = 2; i <= n; i++)
+    {
+        result = result * i;
+    }
+    return result;
 }
 
-void loadSample() {
-    books[0] = { 101, "C++ Basics", 500.5f, AVAILABLE };
-    books[1] = { 102, "Physics", 750.0f, AVAILABLE };
-    books[2] = { 103, "Computer Programming", 860.0f, ISSUED };
-    totalBooks = 3;
+void showMenu()
+{
+    cout << "\n--- LIBRARY MENU ---\n";
+    cout << "1. Search Book\n";
+    cout << "2. Add Book\n";
+    cout << "3. Issue Book\n";
+    cout << "4. Return Book\n";
+    cout << "5. Count Inventory\n";
+    cout << "0. Exit\n";
 }
 
-// ===== SEARCH BOOK =====
+void showBook(Book* b)
+{
+    cout << "ID: " << b->id
+        << " | " << b->title
+        << " | Rs " << b->price;
+
+    if (b->issued)
+        cout << " | Issued\n";
+    else
+        cout << " | Available\n";
+}
+
 void searchBook()
 {
-    int id = readInt("Enter Book ID: ");
-    Book* ptr = findBook(id);
-    if (ptr == nullptr)
-    {
+    Book* b = findBook(readNumber("Enter Book ID: "));
+
+    if (b == nullptr)
         cout << "Book not found.\n";
+    else
+        showBook(b);
+}
+
+void addBook()
+{
+    if (totalBooks == MAX_BOOKS)
+    {
+        cout << "Library is full.\n";
         return;
     }
-    showBook(*ptr);
-    Book** pp = &ptr;                      
-    cout << "Title (via double pointer): " << (*pp)->title << endl;
-}
 
-// ===== ADD BOOK =====
-void addBook() 
-{
-    try 
+    int id = readNumber("New ID: ");
+    if (findBook(id) != nullptr)
     {
-        if (isFull()) throw "Library is full";
-        int id = readInt("New ID: ");
-        if (findBook(id) != nullptr) throw "This ID already exists";
-
-        Book* temp = new Book;             
-        temp->id = id;
-        cout << "Title: ";
-        getline(cin, temp->title);
-        int rupees = readInt("Price (Rs): ");
-        temp->price = static_cast<float>(rupees); 
-        temp->status = AVAILABLE;
-
-        books[totalBooks] = *temp;
-        totalBooks++;
-
-        delete temp;                      
-        temp = nullptr;                  
-
-        int code = rand() % 900 + 100;     
-        cout << "Book added. Shelf code: " << code << endl;
-        cout << "Random number (without range): " << rand() << endl;
+        cout << "This ID already exists.\n";
+        return;
     }
-    catch (const char* msg)
-    {
-        cout << "Error: " << msg << endl;
-    }
-}
 
-// ===== ISSUE BOOK =====
-void setStatus(Status* s, Status value) 
-{
-    *s = value;                            
+    books[totalBooks].id = id;
+    cout << "Title: ";
+    getline(cin, books[totalBooks].title);
+    books[totalBooks].price = readNumber("Price (Rs): ");
+    books[totalBooks].issued = false;
+    totalBooks++;
+
+    cout << "Book added.\n";
 }
 
 void issueBook()
 {
-    Book* ptr = findBook(readInt("ID of book to issue: "));
-    if (ptr == nullptr) cout << "Book not found.\n";
-    else if (ptr->status == ISSUED) cout << "Already issued.\n";
+    Book* b = findBook(readNumber("ID of book to issue: "));
+
+    if (b == nullptr)
+        cout << "Book not found.\n";
+    else if (b->issued)
+        cout << "Already issued.\n";
     else
     {
-        setStatus(&ptr->status, ISSUED);
-        cout << ptr->title << " has been issued.\n";
+        b->issued = true;
+        cout << "Book issued.\n";
     }
 }
-int calculateFine(int days)
-{
-    if (days > 14) return 150;
-    if (days > 7 && days <= 14) return 50;
-    return 0;
-}
 
-// ===== RETURN BOOK =====
 void returnBook()
 {
-    Book* ptr = findBook(readInt("ID of book to return: "));
-    if (ptr == nullptr) { cout << "Book not found.\n"; return; }
-    if (ptr->status == AVAILABLE) { cout << "This book was not issued.\n"; return; }
+    Book* b = findBook(readNumber("ID of book to return: "));
 
-    int days = readInt("Days kept: ");
-    Book& ref = *ptr;                     
-    ref.status = AVAILABLE;
-    cout << "Book returned. Fine: Rs " << calculateFine(days) << endl;
+    if (b == nullptr)
+    {
+        cout << "Book not found.\n";
+        return;
+    }
+    if (!b->issued)
+    {
+        cout << "This book was not issued.\n";
+        return;
+    }
+
+    int days = readNumber("Days kept: ");
+    int fine = 0;
+    if (days > 14)
+        fine = 150;
+    else if (days > 7)
+        fine = 50;
+
+    b->issued = false;
+    cout << "Book returned. Fine: Rs " << fine << endl;
 }
 
-int countRecursive(int i)
-{
-    if (i >= totalBooks) return 0;        
-    return (books[i].status == AVAILABLE ? 1 : 0) + countRecursive(i + 1);
-}
-
-long long factorial(int n) 
-{
-    if (n <= 1) return 1;            
-    return n * factorial(n - 1);
-}
-
-// ===== COUNT INVENTORY =====
-void countInventory() 
+void countInventory()
 {
     int issued = 0;
-    float total = 0;
-    Book* list[MAX_BOOKS];                  
 
-    for (int i = 0; i < totalBooks; i++) 
+    for (int i = 0; i < totalBooks; i++)
     {
-        list[i] = &books[i];
-        if (list[i]->status == ISSUED) issued++;
-        total += list[i]->price;
+        showBook(&books[i]);
+        if (books[i].issued) issued++;
     }
-    for (int i = 0; i < totalBooks; i++) showBook(*list[i]);
 
-    auto average = [](float sum, int n) 
-        {
-        return n > 0 ? sum / n : 0;
-        };
+    cout << "Total books: " << totalBooks << endl;
+    cout << "Issued: " << issued << endl;
+    cout << "Available: " << totalBooks - issued << endl;
 
-    cout << "Total: " << totalBooks << " | Issued: " << issued
-        << " | Available: " << countRecursive(0) << endl;
-    cout << "Average price: " << average(total, totalBooks) << endl;
-    cout << "Average (round up): " << ceil(average(total, totalBooks)) << endl;
-    cout << "Square root of total books: " << sqrt(static_cast<double>(totalBooks)) << endl;
-    cout << "Square of total books: " << SQUARE(totalBooks) << endl;
-
-    if (totalBooks <= 15)
+    if (totalBooks <= 20)
         cout << "Ways to arrange the books: " << factorial(totalBooks) << endl;
+}
 
-    const Book* cp = books;                 
-    void* vp = &total;                      
-    if (totalBooks > 0) cout << "First book: " << cp->title << endl;
-    cout << "Total value: " << *static_cast<float*>(vp) << endl;
+int main()
+{
+    int choice;
+    do
+    {
+        showMenu();
+        choice = readNumber("Your choice: ");
+
+        switch (choice)
+        {
+        case 1: searchBook();     break;
+        case 2: addBook();        break;
+        case 3: issueBook();      break;
+        case 4: returnBook();     break;
+        case 5: countInventory(); break;
+        case 0: cout << "Goodbye!\n"; break;
+        default: cout << "Wrong choice.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
 }
