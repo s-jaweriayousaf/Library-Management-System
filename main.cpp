@@ -26,9 +26,18 @@ Book books[MAX_BOOKS] =
     { 108, "Oliver Twist", 860, ISSUED },
     { 112, "Islamic Studies", 550, ISSUED },
     { 116, "History", 1000, AVAILABLE },
-
+    { 111, "Rapunzel", 1200, AVAILABLE },
+    { 112, "Wings Of Fire", 750, AVAILABLE },
+    { 114, "Ethics", 600, ISSUED },
+    { 115, "The Little Prince", 450, AVAILABLE },
+    { 116, "Oliver Twist", 890, AVAILABLE },
+    { 117, "Application Of Physics", 1000, ISSUED },
+    { 118, "Atomic Habits", 1500, AVAILABLE },
+    { 119, "The Hobbit", 600, ISSUED },
+    { 121, "Harry Potter", 1650, AVAILABLE },
+    { 127, "Sherlock Holmes", 1000, ISSUED},
 };
-int totalBooks = 10;
+int totalBooks = 20;
 
 
 int readNumber(string message)
@@ -139,7 +148,7 @@ void issueBook(Book* b)
     }
 }
 
-// Return a book & calculate fine if any
+// Return a book & calculate fine
 void returnBook(Book* b)
 {
 
@@ -206,10 +215,11 @@ void searchBook()
     } while (option != 0);
 }
 
-// Count the number of books and how many are issued
+// Count the number of books & tells how many are AVAILABLE & ISSUED
 void countInventory()
 {
     int issued = 0;
+    int available = 0;
 
     for (int i = 0; i < totalBooks; i++)
     {
@@ -316,6 +326,7 @@ void showTotalValue()
     cout << "Total value of books: Rs " << total << endl;
 }
 
+//Show menu
 int main()
 {
     int choice;
@@ -326,10 +337,10 @@ int main()
 
         switch (choice)
         {
-        case 1: searchBook();     break;
-        case 2: addBook();        break;
-        case 3: issueBook(findBook(readNumber("ID of book to issue: ")));      break;
-        case 4: returnBook(findBook(readNumber("ID of book to return: ")));     break;
+        case 1: searchBook(); break;
+        case 2: addBook(); break;
+        case 3: issueBook(findBook(readNumber("ID of book to issue: "))); break;
+        case 4: returnBook(findBook(readNumber("ID of book to return: "))); break;
         case 5: countInventory(); break;
         case 6: searchByTitle(); break;
         case 7: updatePrice(); break;
@@ -339,7 +350,13 @@ int main()
         case 0: cout << "Goodbye!\n"; break;
         default: cout << "Wrong choice.\n";
         }
-    } while (choice != 0);
 
-    return 0;
+        if (choice != 0)
+        {
+            cout << "\nPress Enter to continue...";
+            cin.get();
+            cout << "\n\n";
+        }
+
+    } while (choice != 0);
 }
